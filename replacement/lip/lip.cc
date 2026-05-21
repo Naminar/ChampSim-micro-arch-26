@@ -18,13 +18,17 @@ long lip::find_victim(uint32_t triggering_cpu, uint64_t instr_id, long set, cons
   return std::distance(begin, victim);
 }
 
+void lip::replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip, champsim::address victim_addr,
+                                 access_type type)
+{
+  last_used_cycles.at(static_cast<std::size_t>(set * NUM_WAY + way)) = 0;
+}
+
 void lip::update_replacement_state(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                       champsim::address victim_addr, access_type type, uint8_t hit)
 {
-  if (hit) {
+  // Skip this for writeback hits
+  if (hit && access_type{type} != access_type::WRITE) {
     last_used_cycles.at(static_cast<std::size_t>(set * NUM_WAY + way)) = cycle++;
-  }
-  else {
-    last_used_cycles.at(static_cast<std::size_t>(set * NUM_WAY + way)) = 0;
   }
 }

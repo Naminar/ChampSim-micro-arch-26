@@ -3,7 +3,8 @@
 bool pap::predict_branch(champsim::address ip)
 {
   auto hash_pc = hash(ip);
-  auto bhr = bhr_table[hash_pc];
+  // using (PHT_SIZE - 1) for safaty if bhr was not init. yet. 
+  auto bhr = bhr_table[hash_pc] & (PHT_SIZE - 1);
   auto value = pht_table[hash_pc][bhr];
   
   return value.value() > (value.maximum / 2);
@@ -12,7 +13,7 @@ bool pap::predict_branch(champsim::address ip)
 void pap::last_branch_result(champsim::address ip, champsim::address branch_target, bool taken, uint8_t branch_type)
 {
   auto hash_pc = hash(ip);
-  auto bhr = bhr_table[hash_pc];
+  auto bhr = bhr_table[hash_pc] & (PHT_SIZE - 1);
 
   pht_table[hash_pc][bhr] += taken ? 1 : -1;
 
